@@ -994,7 +994,8 @@ npm run format
 # 4. commit and merge to main. Pushing main triggers the Pages deploy.
 ```
 
-Then, on the platform:
+Then, on the platform — automatic once the CI credentials are configured (see
+[Deploying to the platform from CI](#deploying-to-the-platform-from-ci)):
 
 5. Wait for the Pages deploy to finish — the platform fetches the bytes at
    submission time, so submitting before Pages has published verifies the _old_
@@ -1015,6 +1016,36 @@ Then, on the platform:
 ⚠️ **Between the Pages deploy and the Deploy press**, the CDN serves new bytes
 while the platform still pins the old hash. Anyone starting a fresh session in
 that window will not see the extension. Keep the gap short.
+
+### Deploying to the platform from CI
+
+When the credentials below are configured, the Pages workflow does steps 5 and 6
+itself: its `platform-deploy` job runs after the Pages deploy on every push that
+bumped the version (and on every manual run), polls
+`<pages-url>/remoteEntry.js` until it serves the exact bytes this run built (up
+to 20 minutes, which covers the Pages edge cache), then calls Deploy once:
+
+```
+POST <FLOW_API_BASE_URL>/ns-api/v2/ui-extensions/registry/<FLOW_APP_ID>/deploy
+Authorization: Bearer <FLOW_API_TOKEN>
+{}
+```
+
+The job **fails** when Deploy answers `unchanged` after a version bump: that
+answer means the bytes the platform fetched hash to the pin already in force, so
+it still sees the old bundle and submitted nothing. It also fails on a version
+that was not promoted (`rejected`), and on any non-2xx answer. On a manual run
+without a bump, `unchanged` is reported as "already up to date".
+
+| Name                | Kind                | Value                                                                                                      |
+| ------------------- | ------------------- | ---------------------------------------------------------------------------------------------------------- |
+| `FLOW_API_TOKEN`    | repository secret   | A Flow API bearer token for a reseller-or-above account (the registry routes refuse anything less).        |
+| `FLOW_API_BASE_URL` | repository variable | The Flow server origin, e.g. `https://flow.example.com` (no `/ns-api` suffix).                             |
+| `FLOW_APP_ID`       | repository variable | Optional. The registry id; defaults to `flow-extension-demo`, the kebab-case form of the `webpack_module`. |
+
+Without `FLOW_API_TOKEN` or `FLOW_API_BASE_URL` the job skips its steps and
+leaves a notice on the run saying what to configure; press **Deploy** by hand
+until then. The token is never written to the log.
 
 ## Notes
 
