@@ -50,7 +50,6 @@ import {
 import type { ZoneMarkerProps } from './integration/withZoneTestId';
 import { CrmStatusCell } from './columns/CrmStatusColumn';
 import { appApi, appSdk, appUserExtension } from './integration/appSdk';
-import { setHighlighting } from './integration/highlightExtensions';
 import {
   registerAppRoute,
   relabelRoutes,
@@ -282,11 +281,6 @@ export default function App(flowContext: FlowContext) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [], // stable identity prevents the host from remounting the page
   );
-
-  // Highlight extensions (presenter tool, toggled from the top bar). Unmounting
-  // the root, which is what switching the app off does, clears any outlines
-  // still on screen.
-  useEffect(() => () => setHighlighting(false), []);
 
   useEffect(() => {
     // ============================================================
