@@ -13,10 +13,11 @@
  * cluster (see README + scripts/sign.js).
  */
 import express from 'express';
+import { rateLimit } from 'express-rate-limit';
 
 import { createCallbackHandler } from './lib/callback.js';
 import { secretProblems } from './lib/config.js';
-import { createErrorMiddleware, createRateLimiter } from './lib/http.js';
+import { createErrorMiddleware } from './lib/http.js';
 
 const {
   PORT = '8787',
@@ -78,9 +79,17 @@ app.get('/healthz', (_req, res) => res.json({ ok: true, mock }));
 // multi-instance backend needs.
 // The callback does an HMAC check, a JWKS fetch and a code exchange per
 // request, so it is rate-limited per client address before any of that runs.
-// In memory, per process; a multi-instance backend swaps this for a limiter
-// with a shared store (express-rate-limit with a Redis store, for instance).
-const callbackRateLimit = createRateLimiter({ windowMs: 60 * 1000, limit: 60 });
+// At most 60 requests a minute per req.ip, then 429 { error: 'rate_limited' }
+// with RateLimit-* and Retry-After headers. The default store is in memory and
+// per process; a multi-instance backend gives it a shared one (a Redis store,
+// for instance).
+const callbackRateLimit = rateLimit({
+  windowMs: 60 * 1000,
+  limit: 60,
+  standardHeaders: 'draft-6',
+  legacyHeaders: false,
+  message: { error: 'rate_limited' },
+});
 
 app.post(
   CALLBACK_PATH,
