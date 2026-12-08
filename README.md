@@ -246,19 +246,18 @@ Each registration targets a **zone** plus one or more **route patterns**. The
 host mounts these zones on its own pages; no pre-defined extension points are
 required.
 
-| Zone                    | Where it appears           | Demo component                                        |
-| ----------------------- | -------------------------- | ----------------------------------------------------- |
-| `page-header-actions`   | Page header buttons        | Export Data (`ExportButton`)                          |
-| `page-header-secondary` | Beside the page title      | “● Live” badge (`HeaderStatusBadge`)                  |
-| `page-content-after`    | Below the page body        | Call analytics (`AnalyticsWidget`)                    |
-| `table-toolbar`         | Above a data table         | Triage tips (`TableToolbarInfo`)                      |
-| `table-filter-bar`      | Beside host status filters | “● Recording” filter (`ActiveCallsRecordingFilter`)   |
-| `table-row-actions`     | Per-row in a table         | Open in CRM (`OpenInCrmAction`)                       |
-| `form-section-before`   | Above a form's fields      | CRM banner (`ContactFormBanner`)                      |
-| `form-section-after`    | Below a form's fields      | Consent checkboxes (`ComplianceCheckbox`)             |
-| `inbound-call-content`  | Inbound-call widget        | Enriched caller card (`CallerInfoWidget`)             |
-| `topbar-actions`        | Global top app bar         | CRM launcher → contact search (`TopbarCrmButton`)     |
-| `topbar-actions`        | Global top app bar         | Highlight extensions toggle (`TopbarHighlightToggle`) |
+| Zone                    | Where it appears           | Demo component                                      |
+| ----------------------- | -------------------------- | --------------------------------------------------- |
+| `page-header-actions`   | Page header buttons        | Export Data (`ExportButton`)                        |
+| `page-header-secondary` | Beside the page title      | “● Live” badge (`HeaderStatusBadge`)                |
+| `page-content-after`    | Below the page body        | Call analytics (`AnalyticsWidget`)                  |
+| `table-toolbar`         | Above a data table         | Triage tips (`TableToolbarInfo`)                    |
+| `table-filter-bar`      | Beside host status filters | “● Recording” filter (`ActiveCallsRecordingFilter`) |
+| `table-row-actions`     | Per-row in a table         | Open in CRM (`OpenInCrmAction`)                     |
+| `form-section-before`   | Above a form's fields      | CRM banner (`ContactFormBanner`)                    |
+| `form-section-after`    | Below a form's fields      | Consent checkboxes (`ComplianceCheckbox`)           |
+| `inbound-call-content`  | Inbound-call widget        | Enriched caller card (`CallerInfoWidget`)           |
+| `topbar-actions`        | Global top app bar         | CRM launcher → contact search (`TopbarCrmButton`)   |
 
 ### On-demand side panel — `sdk.openSidePanel()` / `useSidePanel()`
 
