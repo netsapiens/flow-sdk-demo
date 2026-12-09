@@ -21,7 +21,7 @@ import ComplianceCheckbox from '../extensions/ComplianceCheckbox';
 import ContactFormBanner from '../extensions/ContactFormBanner';
 import FormDataInspector from '../extensions/FormDataInspector';
 import { HeaderStatusBadge } from '../extensions/HeaderStatusBadge';
-import { OpenInCrmAction } from '../extensions/OpenInCrmAction';
+import { openInCrmActions } from '../extensions/OpenInCrmAction';
 import { TableToolbarInfo } from '../extensions/TableToolbarInfo';
 import { TopbarCrmButton } from '../extensions/TopbarCrmButton';
 import { TopbarHighlightToggle } from '../extensions/TopbarHighlightToggle';
@@ -114,6 +114,7 @@ export const manifest = manifestJson as unknown as ZonesManifest;
 // contributed button cannot drift from the page it sits on.
 const ACTIONS: Record<string, ExtensionAction[]> = {
   'demo-analyze-calls': analyzeCallsActions,
+  'demo-open-in-crm': openInCrmActions,
 };
 
 // Manifest id -> the component that renders in that zone. For anything that is
@@ -123,7 +124,6 @@ const COMPONENTS: Record<
   ComponentType<ExtensionComponentProps & ZoneMarkerProps>
 > = {
   'demo-analytics-widget': AnalyticsWidget,
-  'demo-open-in-crm': OpenInCrmAction,
   'demo-caller-info-widget': CallerInfoWidget,
   'demo-contact-form-banner': ContactFormBanner,
   'demo-compliance-checkbox': ComplianceCheckbox,
