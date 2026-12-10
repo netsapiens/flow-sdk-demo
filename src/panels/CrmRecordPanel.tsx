@@ -5,10 +5,15 @@
  *
  * The page passes the row and the link toggle in through a closure; the panel
  * itself holds no state. Toggling closes it, so it never shows a stale row.
+ *
+ * Its buttons are declared, not drawn: Close, then Link to CRM (or Unlink, in
+ * the danger colour) as the main action, in the footer Flow draws for it.
  */
 import type { SidePanelContentProps } from '@netsapiens/flow-sdk';
+import { useEffect } from 'react';
 
 import type { CrmRecord } from '../mocks/crm';
+import { closeAction } from './footerActions';
 
 export interface CrmPanelRow {
   displayName: string;
@@ -24,14 +29,29 @@ interface CrmRecordPanelProps extends SidePanelContentProps {
 
 export function CrmRecordPanel({
   context,
-  close,
+  setActions,
   row,
   onToggleLink,
 }: CrmRecordPanelProps) {
-  const { Stack, Typography, Chip, Button, Divider, Alert } = context.ui ?? {};
-  if (!Stack || !Typography || !Button) return null;
-
+  const { Stack, Typography, Chip, Divider, Alert } = context.ui ?? {};
   const linked = Boolean(row.record);
+
+  useEffect(() => {
+    setActions?.([
+      closeAction(context),
+      {
+        id: 'toggle-link',
+        label: linked ? 'Unlink' : 'Link to CRM',
+        intent: linked ? 'danger' : 'primary',
+        onClick: ({ close }) => {
+          onToggleLink();
+          close();
+        },
+      },
+    ]);
+  }, [setActions, context, linked, onToggleLink]);
+
+  if (!Stack || !Typography) return null;
 
   return (
     <Stack spacing={2} sx={{ p: 2 }}>
@@ -69,22 +89,6 @@ export function CrmRecordPanel({
       ) : (
         <Typography variant='body2'>Not linked to a CRM account.</Typography>
       )}
-
-      <Stack direction='row' spacing={1}>
-        <Button
-          variant={linked ? 'outlined' : 'contained'}
-          color={linked ? 'error' : 'primary'}
-          onClick={() => {
-            onToggleLink();
-            close();
-          }}
-        >
-          {linked ? 'Unlink' : 'Link to CRM'}
-        </Button>
-        <Button variant='text' onClick={close}>
-          Close
-        </Button>
-      </Stack>
 
       <Typography variant='caption' color='text.secondary'>
         Example data: linking is kept on this page only and resets when you

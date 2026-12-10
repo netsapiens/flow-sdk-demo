@@ -17,14 +17,22 @@
  *    for the domain's shared ones (the server stamps it shared from that path
  *    segment, exactly as Flow's own Add contact form does). The panel then
  *    shows the new contact, and remembers it for the rest of the session.
+ *
+ * Its buttons are declared in the footer Flow draws (`setActions`), not drawn
+ * in the body: Open Example CRM and Close, and while the form shows, Create
+ * contact as the main action. Create follows Flow's form rule: it stays
+ * enabled, `onValidate` marks Name as required and stops the save while it is
+ * empty, and a save the API refuses throws, so Flow shows why above the
+ * buttons and the panel stays open.
  */
 import type { SidePanelContentProps } from '@netsapiens/flow-sdk';
-import { useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 
 import type { CrmRecord } from '../mocks/crm';
 import type { CallParty } from '../services/callParty';
 import { appApi, appUserExtension } from '../integration/appSdk';
 import { crmLookupKeys, findCrmRecord } from '../mocks/crm';
+import { closeAction, openCrmAction } from './footerActions';
 
 /**
  * Contacts created from this panel, keyed by the first lookup key of the
@@ -53,19 +61,11 @@ interface CrmContactPanelProps extends SidePanelContentProps {
 
 export function CrmContactPanel({
   context,
-  close,
+  setActions,
   party,
 }: CrmContactPanelProps) {
-  const {
-    Stack,
-    Typography,
-    Divider,
-    Button,
-    Chip,
-    Alert,
-    TextField,
-    RadioGroup,
-  } = context.ui ?? {};
+  const { Stack, Typography, Divider, Chip, Alert, TextField, RadioGroup } =
+    context.ui ?? {};
   const [record, setRecord] = useState(() => resolve(party.number));
   // On a CRM match the save form starts from the CRM's record, so saving the
   // caller to Flow is one click; otherwise from the row's caller-ID name.
@@ -77,8 +77,8 @@ export function CrmContactPanel({
     (record?.notes ?? '').slice(0, NOTES_MAX),
   );
   const [saveTo, setSaveTo] = useState<'personal' | 'shared'>('personal');
-  const [saving, setSaving] = useState(false);
-  const [error, setError] = useState('');
+  // Errors show once Create has been tried, as on Flow's own forms.
+  const [tried, setTried] = useState(false);
   /** Where the contact went, once saved; the form gives way to this. */
   const [saved, setSaved] = useState('');
   // Saved from this panel earlier in the session: it is in Flow already, so
@@ -86,8 +86,6 @@ export function CrmContactPanel({
   const [savedBefore] = useState(() =>
     crmLookupKeys(party.number).some((key) => CREATED.has(key)),
   );
-
-  if (!Stack || !Typography) return null;
 
   // Personal contacts belong to the signed-in user, so they need an extension;
   // shared ones go to the domain being managed, else the user's own.
@@ -97,61 +95,97 @@ export function CrmContactPanel({
   const target =
     saveTo === 'personal' && canSavePersonal ? 'personal' : 'shared';
 
-  const create = async () => {
+  const nameError = name.trim() ? undefined : 'Enter a name';
+
+  /**
+   * Saves the contact. Throws when it cannot: Flow shows the message above the
+   * footer buttons and keeps the panel open, so the user can fix it and retry.
+   */
+  const create = useCallback(async () => {
     const api = appApi.current;
-    if (!api) {
-      setError('The host has not handed this app its API client.');
-      return;
-    }
+    if (!api)
+      throw new Error('The host has not handed this app its API client.');
     const domain = target === 'personal' ? context.user.domain : sharedDomain;
     // The literal user segment `domain` is what makes a contact shared.
     const user = target === 'personal' ? ownExtension! : 'domain';
-    const [first = '', ...rest] = (name.trim() || party.number).split(/\s+/);
-    setSaving(true);
-    setError('');
-    try {
-      await api.post(
-        `/domains/${encodeURIComponent(domain)}/users/${encodeURIComponent(user)}/contacts`,
-        {
-          domain,
-          'name-first-name': first,
-          'name-last-name': rest.join(' '),
-          company: company.trim(),
-          notes: notes.trim(),
-          'phonenumber-work': party.number,
-          groups: [],
-        },
-      );
-      const made: CrmRecord = {
-        name: name.trim() || party.number,
-        company: company.trim() || '—',
-        lastContact: 'Just now',
-        notes:
-          notes.trim() ||
-          (target === 'personal'
-            ? 'Saved to your Flow contacts from a Call Logs row.'
-            : `Saved to the shared contacts of ${domain} from a Call Logs row.`),
-        callCount: 1,
-      };
-      // Every save is remembered, matched caller or not: reopening the panel
-      // must not offer the form again, since a second save posts a second
-      // Flow contact. A CRM match keeps showing the CRM's record; a new
-      // contact becomes the record, so reopening the panel shows it.
-      CREATED.set(crmLookupKeys(party.number)[0], record ?? made);
-      if (!record) setRecord(made);
-      setSaved(
-        target === 'personal'
-          ? 'Saved to My contacts.'
-          : `Saved to the shared contacts of ${domain}.`,
-      );
-    } catch (e) {
-      setError(
-        e instanceof Error ? e.message : 'The contact could not be saved.',
-      );
-    } finally {
-      setSaving(false);
-    }
-  };
+    const [first = '', ...rest] = name.trim().split(/\s+/);
+    await api.post(
+      `/domains/${encodeURIComponent(domain)}/users/${encodeURIComponent(user)}/contacts`,
+      {
+        domain,
+        'name-first-name': first,
+        'name-last-name': rest.join(' '),
+        company: company.trim(),
+        notes: notes.trim(),
+        'phonenumber-work': party.number,
+        groups: [],
+      },
+    );
+    const made: CrmRecord = {
+      name: name.trim() || party.number,
+      company: company.trim() || '—',
+      lastContact: 'Just now',
+      notes:
+        notes.trim() ||
+        (target === 'personal'
+          ? 'Saved to your Flow contacts from a Call Logs row.'
+          : `Saved to the shared contacts of ${domain} from a Call Logs row.`),
+      callCount: 1,
+    };
+    // Every save is remembered, matched caller or not: reopening the panel
+    // must not offer the form again, since a second save posts a second
+    // Flow contact. A CRM match keeps showing the CRM's record; a new
+    // contact becomes the record, so reopening the panel shows it.
+    CREATED.set(crmLookupKeys(party.number)[0], record ?? made);
+    if (!record) setRecord(made);
+    setSaved(
+      target === 'personal'
+        ? 'Saved to My contacts.'
+        : `Saved to the shared contacts of ${domain}.`,
+    );
+  }, [
+    target,
+    context.user.domain,
+    sharedDomain,
+    ownExtension,
+    name,
+    company,
+    notes,
+    party.number,
+    record,
+  ]);
+
+  // The form is offered on a match too: the demo saves the caller to Flow
+  // either way. Not once saved, here or earlier in the session.
+  const formShown = Boolean(
+    party.number && !saved && !savedBefore && TextField,
+  );
+
+  // The footer Flow draws. Re-declared whenever what Create reads changes, so
+  // it always saves the current values.
+  useEffect(() => {
+    setActions?.([
+      ...openCrmAction(context),
+      closeAction(context),
+      ...(formShown
+        ? [
+            {
+              id: 'create',
+              label: record ? 'Save to Flow contacts' : 'Create contact',
+              intent: 'primary' as const,
+              // Mark the field, then say whether the save may go ahead.
+              onValidate: () => {
+                setTried(true);
+                return nameError ? false : undefined;
+              },
+              onClick: create,
+            },
+          ]
+        : []),
+    ]);
+  }, [setActions, context, formShown, record, nameError, create]);
+
+  if (!Stack || !Typography) return null;
 
   const facts: [string, string][] = record
     ? [
@@ -232,16 +266,18 @@ export function CrmContactPanel({
         </>
       )}
 
-      {/* Offered on a match too: the demo saves the caller to Flow either way. */}
-      {party.number && !saved && !savedBefore && TextField && Button ? (
+      {formShown && TextField ? (
         <Stack spacing={1.5}>
           <Typography variant='subtitle2'>
             {record ? 'Save to Flow contacts' : 'Create contact'}
           </Typography>
           <TextField
             label='Name'
+            required
             fullWidth
             value={name}
+            error={tried && !!nameError}
+            helperText={tried ? nameError : undefined}
             onChange={(e) => setName(e.target.value.slice(0, 80))}
           />
           <TextField
@@ -278,18 +314,6 @@ export function CrmContactPanel({
               ]}
             />
           ) : null}
-          {error && Alert ? (
-            <Alert severity='error' title='Not saved' message={error} />
-          ) : null}
-          <Stack direction='row' justifyContent='flex-end'>
-            <Button
-              variant='contained'
-              onClick={() => void create()}
-              disabled={saving}
-            >
-              {saving ? 'Saving…' : 'Create contact'}
-            </Button>
-          </Stack>
           <Typography variant='caption' color='text.secondary'>
             Saves a real contact in Flow, with this number as its work phone.
           </Typography>
@@ -299,29 +323,6 @@ export function CrmContactPanel({
       {saved && Alert ? (
         <Alert severity='success' title='Contact saved' message={saved} />
       ) : null}
-
-      {Button && (
-        <>
-          {Divider && <Divider />}
-          <Stack direction='row' spacing={1} justifyContent='flex-end'>
-            {/* The CRM's own full view lives on a page this app registers. */}
-            {context.navigate ? (
-              <Button
-                variant='text'
-                onClick={() => {
-                  close();
-                  context.navigate?.('/apps/example-crm');
-                }}
-              >
-                Open Example CRM
-              </Button>
-            ) : null}
-            <Button variant='text' onClick={close}>
-              {context.t?.('CLOSE') ?? 'Close'}
-            </Button>
-          </Stack>
-        </>
-      )}
     </Stack>
   );
 }
