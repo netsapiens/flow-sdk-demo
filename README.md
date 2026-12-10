@@ -197,9 +197,10 @@ Pages inside a group carry no icon unless you give one, the way Flow draws its
 own nested entries. The full list of Flow's groups is in the flow-sdk README
 ("Navigation — nested pages and groups").
 
-`placement` anchors match the ids of the entries beside the page: Flow's entry
-ids in a native group (`after: 'reports'`), your own route ids in your group
-(`after: 'ucaas-demo-page'`). Unmatched anchors fall back to the end.
+`placement` anchors name Flow's own entries (`after: 'reports'` in a native
+group), never another app page. In a group of your own, pages list in the order
+you register them, with `{ first: true }` to put one first. An unmatched anchor
+falls back to the end.
 
 #### Following the domain being managed — `/manage/:domain`
 

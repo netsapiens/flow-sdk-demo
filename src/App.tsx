@@ -319,7 +319,9 @@ export default function App(flowContext: FlowContext) {
       parentPath: '/apps/flow-sdk-demo',
       path: 'overview',
       label: 'Overview',
-      // The page the group's own URL opens.
+      // The page the group's own URL opens. In a group of your own, pages list
+      // in the order you register them: placement anchors name Flow's own
+      // entries, never another app page.
       placement: { first: true },
       component: withZoneTestId(
         DemoPageWithContext,
@@ -350,7 +352,6 @@ export default function App(flowContext: FlowContext) {
       parentPath: '/apps/flow-sdk-demo',
       path: 'component-showcase',
       label: 'Component Showcase',
-      placement: { after: 'ucaas-demo-page' },
       // `/apps` carries no section floor, so this declaration is the ONLY
       // thing gating the page — the case where `requiredScopes` does real
       // work rather than narrowing something the host already enforces. It
