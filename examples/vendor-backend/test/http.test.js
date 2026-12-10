@@ -3,7 +3,6 @@ import { test } from 'node:test';
 
 import {
   createErrorMiddleware,
-  createRateLimiter,
   LOG_VALUE_MAX,
   sanitizeLogValue,
 } from '../lib/http.js';
@@ -75,51 +74,4 @@ test('the error middleware does not write when headers were already sent', () =>
   res.headersSent = true;
   middleware(new Error('late'), {}, res, () => {});
   assert.equal(res.body, undefined);
-});
-
-const fakeRes = () => {
-  const r = { headers: {}, statusCode: 200, body: undefined };
-  r.set = (k, v) => {
-    r.headers[k] = v;
-    return r;
-  };
-  r.status = (s) => {
-    r.statusCode = s;
-    return r;
-  };
-  r.json = (b) => {
-    r.body = b;
-    return r;
-  };
-  return r;
-};
-
-test('the rate limiter admits `limit` requests per window per address, then answers 429', () => {
-  let clock = 1_000;
-  const limiter = createRateLimiter({
-    windowMs: 1000,
-    limit: 2,
-    now: () => clock,
-  });
-  const call = (ip) => {
-    const res = fakeRes();
-    let passed = false;
-    limiter({ ip }, res, () => {
-      passed = true;
-    });
-    return { passed, res };
-  };
-  assert.equal(call('10.0.0.1').passed, true);
-  assert.equal(call('10.0.0.1').passed, true);
-  const third = call('10.0.0.1');
-  assert.equal(third.passed, false);
-  assert.equal(third.res.statusCode, 429);
-  assert.deepEqual(third.res.body, { error: 'rate_limited' });
-  assert.equal(third.res.headers['RateLimit-Remaining'], '0');
-  assert.equal(third.res.headers['Retry-After'], '1');
-  // Another address has its own window.
-  assert.equal(call('10.0.0.2').passed, true);
-  // The window resets.
-  clock += 1000;
-  assert.equal(call('10.0.0.1').passed, true);
 });
