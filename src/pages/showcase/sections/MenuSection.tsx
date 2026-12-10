@@ -69,7 +69,7 @@ const [anchor, setAnchor] = useState<HTMLElement | null>(null);
 <Menu anchorEl={anchor} open={Boolean(anchor)} onClose={() => setAnchor(null)}
   aria-label='More actions'>
   <MenuItem icon='mdi:pencil' onClick={() => { edit(); setAnchor(null); }}>Edit</MenuItem>
-  <MenuItem icon='mdi:delete' tone='danger' onClick={...}>Delete</MenuItem>
+  <MenuItem icon='mdi:delete' tone='danger' onClick={() => { remove(); setAnchor(null); }}>Delete</MenuItem>
 </Menu>`}
       </SectionCode>
 
