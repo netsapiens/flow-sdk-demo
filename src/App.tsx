@@ -4,6 +4,7 @@
  * This is the orchestrator: it initializes the SDK and, in a single effect,
  * registers everything the demo contributes to the host —
  *   - 7 full-page routes, 4 of them in one page group (sdk.registerRoute)
+ *   - 2 tabs: one in the comms rail, one in Edit site (sdk.registerTab)
  *   - 11 zone extensions        (sdk.registerDynamicExtension)
  *   - 1 dynamic table column    (sdk.registerDynamicColumn)
  *   - 9 dashboard widgets       (sdk.registerWidget)
@@ -82,6 +83,8 @@ import LiveOperationsPage from './pages/liveOperations/LiveOperationsPage';
 import RecordingQaReviewPage from './pages/RecordingQaReviewPage';
 import VendorDashboardPage from './pages/VendorDashboardPage';
 import { createCallEventHandler } from './services/callEnrichment';
+import { CrmCallTab } from './tabs/CrmCallTab';
+import { SiteCrmTab } from './tabs/SiteCrmTab';
 import { CallVolumeChart } from './widgets/CallVolumeChart';
 import { IntegrationHealthPanel } from './widgets/IntegrationHealthPanel';
 import { LiveCallsWidget } from './widgets/LiveCallsWidget';
@@ -465,6 +468,32 @@ export default function App(flowContext: FlowContext) {
     );
 
     // ============================================================
+    // 1b. TABS — a whole tab beside Flow's own (SDK 0.4.2, Flow 46.0+)
+    // ============================================================
+    // The comms rail is on every page, so its tab takes no routes: it shows
+    // the call the user is dealing with, as Example CRM knows it.
+    sdk.registerTab({
+      zone: 'comm-rail-tabs',
+      id: 'crm',
+      label: 'CRM',
+      icon: 'mdi:card-account-details-outline',
+      placement: { after: 'chat' },
+      component: CrmCallTab,
+    });
+    // A tab in Flow's own Edit site panel, after Basic. It saves with the
+    // panel's Save through registerFormHooks: no Save button of its own.
+    // Literals, like every zone and formType: the platform analyser reads the
+    // app's declared surface from string literals in the submitted source.
+    sdk.registerTab({
+      zone: 'form-tabs',
+      formType: 'site',
+      id: 'site-crm',
+      label: 'CRM',
+      placement: { after: 'basic' },
+      component: SiteCrmTab,
+    });
+
+    // ============================================================
     // 2. CALL EVENTS — enrich inbound calls from the mock CRM
     // ============================================================
     // The signed-in user's own softphone, through sdk.streams: the host checks
@@ -842,6 +871,8 @@ export default function App(flowContext: FlowContext) {
       // page component changes, and each registerAppRoute above would
       // otherwise register its id a second time.
       unregisterAppRoutes(sdk);
+      sdk.unregisterTab('crm');
+      sdk.unregisterTab('site-crm');
     };
   }, [
     sdk,
