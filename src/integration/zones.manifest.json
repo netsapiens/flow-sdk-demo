@@ -80,7 +80,7 @@
       "$comment": "Scoped to the demo's OWN landing page, not the '/*' it used to carry. A badge reading 'Demo Extension' on every native page — Call Logs, the platform dashboard, a customer's Users list — reads as platform chrome rather than as something an app injected, which is the opposite of what it is demonstrating. It survives on this one page purely to demonstrate the zone, where the label is self-evidently true. NOT for test coverage: netsapiens-horizon-testing cut over to horizon-sdk-testapp and loads only that app's manifest, so nothing here is asserted by any suite — an app's id derives from its webpack_module and a bundle publishes one container name, so pointing the suite at this showcase would make the two share a registration, which is how a run once deleted it. Change or delete anything in this file on its own merits; no test will stop you, and none will catch you either.",
       "id": "demo-header-status-badge",
       "zone": "page-header-secondary",
-      "routes": ["/apps/flow-sdk-demo"],
+      "routes": ["/apps/flow-sdk-demo/overview"],
       "testId": "sdk-demo-ext-header-status-badge"
     },
     {
@@ -99,23 +99,24 @@
   "routes": [
     {
       "id": "ucaas-demo-page",
-      "parentPath": "/apps",
-      "path": "flow-sdk-demo",
-      "fullPath": "/apps/flow-sdk-demo",
+      "$comment": "The first page of the app's own group 'ucaas-demo-group' (/apps/flow-sdk-demo), so the group's URL opens it.",
+      "parentPath": "/apps/flow-sdk-demo",
+      "path": "overview",
+      "fullPath": "/apps/flow-sdk-demo/overview",
       "testId": "sdk-demo-page-demo"
     },
     {
       "id": "ucaas-live-operations",
-      "parentPath": "/apps",
+      "parentPath": "/apps/flow-sdk-demo",
       "path": "live-operations",
-      "fullPath": "/apps/live-operations",
+      "fullPath": "/apps/flow-sdk-demo/live-operations",
       "testId": "sdk-demo-page-live-operations"
     },
     {
       "id": "ucaas-component-showcase",
-      "parentPath": "/apps",
+      "parentPath": "/apps/flow-sdk-demo",
       "path": "component-showcase",
-      "fullPath": "/apps/component-showcase",
+      "fullPath": "/apps/flow-sdk-demo/component-showcase",
       "requiredScopes": "DOMAIN_MANAGERS",
       "testId": "sdk-demo-page-component-showcase"
     },
@@ -138,17 +139,17 @@
     {
       "$comment": "Built from templates.DashboardTemplate — the host's dashboard shell and card frames on a page the app owns, with no Customize or Reorder. Contrast the widgets array below, which registers cards into the host's OWN dashboards.",
       "id": "ucaas-vendor-dashboard",
-      "parentPath": "/apps",
+      "parentPath": "/apps/flow-sdk-demo",
       "path": "example-crm",
-      "fullPath": "/apps/example-crm",
+      "fullPath": "/apps/flow-sdk-demo/example-crm",
       "testId": "sdk-demo-page-vendor-dashboard"
     },
     {
-      "$comment": "Was \"Call recordings\" at /home/call-recordings, which duplicated the host: Call Logs already plays and downloads each row's recording. Now a mock QA review queue — data the host does not have — kept as the demo's reference DatagridTemplate list page.",
+      "$comment": "In a domain's Call center, Flow's own group, after Reports. 'fullPath' is a pattern: substitute the selected domain. A mock QA review queue, kept as the demo's reference DatagridTemplate list page.",
       "id": "ucaas-recording-qa-review",
-      "parentPath": "/home",
+      "parentPath": "/manage/:domain/call-center",
       "path": "recording-qa-review",
-      "fullPath": "/home/recording-qa-review",
+      "fullPath": "/manage/:domain/call-center/recording-qa-review",
       "testId": "sdk-demo-page-recording-qa-review"
     }
   ],

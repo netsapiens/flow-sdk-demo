@@ -30,7 +30,7 @@ export const openCrmAction = (context: ExtensionContext): SidePanelAction[] =>
           label: 'Open Example CRM',
           onClick: ({ close }) => {
             close();
-            context.navigate?.('/apps/example-crm');
+            context.navigate?.('/apps/flow-sdk-demo/example-crm');
           },
         },
       ]

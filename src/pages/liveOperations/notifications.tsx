@@ -28,7 +28,7 @@ const SEVERITIES: { value: Severity; label: string }[] = [
 ];
 
 /** Where the notification links to by default: this page. */
-const DEFAULT_LINK = '/apps/live-operations';
+const DEFAULT_LINK = '/apps/flow-sdk-demo/live-operations';
 
 export function SendNotificationCard() {
   const { ui } = useFlowContext();

@@ -24,21 +24,46 @@ import { useSidePanel } from '@netsapiens/flow-sdk';
 import { type ZoneMarkerProps } from '../integration/withZoneTestId';
 import { CRM_ICON, CrmSearchPanel } from '../panels/CrmSearchPanel';
 
-/** The pages this app registers, as the reader would find them in the menus. */
-const PAGES: ReadonlyArray<{ label: string; path: string; menu: string }> = [
-  { label: 'Flow SDK Demo', path: '/apps/flow-sdk-demo', menu: 'Apps' },
-  {
-    label: 'Component Showcase',
-    path: '/apps/component-showcase',
-    menu: 'Apps',
-  },
-  { label: 'CRM Integration', path: '/manage/crm-integration', menu: 'Manage' },
-  {
-    label: 'Recording QA Review',
-    path: '/home/recording-qa-review',
-    menu: 'My Account',
-  },
-];
+interface PageLink {
+  label: string;
+  path: string;
+  menu: string;
+}
+
+/**
+ * The pages this app registers, as the reader would find them in the menus.
+ * Recording QA Review lives in a domain's Call center, so it has a URL only
+ * while a domain is on screen (`context.managing`); without one it is left off
+ * rather than linked to a domain the reader did not pick.
+ */
+function pagesFor(managing: string | null | undefined): PageLink[] {
+  return [
+    {
+      label: 'Flow SDK Demo',
+      path: '/apps/flow-sdk-demo',
+      menu: 'Apps',
+    },
+    {
+      label: 'Component Showcase',
+      path: '/apps/flow-sdk-demo/component-showcase',
+      menu: 'Apps › Flow SDK Demo',
+    },
+    {
+      label: 'CRM Integration',
+      path: '/manage/crm-integration',
+      menu: 'Manage',
+    },
+    ...(managing
+      ? [
+          {
+            label: 'Recording QA Review',
+            path: `/manage/${managing}/call-center/recording-qa-review`,
+            menu: 'Call center',
+          },
+        ]
+      : []),
+  ];
+}
 
 export function PartnerLinksWidget({
   context,
@@ -46,6 +71,7 @@ export function PartnerLinksWidget({
 }: WidgetComponentProps & ZoneMarkerProps) {
   const { Stack, Typography, Button, Divider, Code } = context.ui ?? {};
   const navigate = context.navigate;
+  const PAGES = pagesFor(context.managing);
 
   // Pass `context`: a widget renders outside FlowContextProvider,
   // exactly as a zone extension does, so the hook has no context to read.

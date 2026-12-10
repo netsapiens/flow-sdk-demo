@@ -206,7 +206,7 @@ export const WALKTHROUGH: WalkthroughItem[] = [
   {
     label: 'Component Showcase',
     desc: 'A reference page rendering every shared MUI Aurora component available via flowContext.ui.',
-    nav: '/apps/component-showcase',
+    nav: '/apps/flow-sdk-demo/component-showcase',
     badge: 'success',
   },
 ];
