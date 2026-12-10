@@ -78,6 +78,11 @@ On an older API, the platform still doesn't see a typed call even though the
 0.4.1 verifier on your machine does. Until your server is upgraded, type the
 result instead (Part 3, step 3).
 
+From NS API v2 `46.0.0-alpha.1002` and Flow `46.0.0-staging.870`, a server also
+changes who sees an app: every app is hidden until an access rule turns it on,
+and rules no longer name a scope. See
+[MIGRATION-ACCESS-RULES-0.4.2.md](./MIGRATION-ACCESS-RULES-0.4.2.md).
+
 ---
 
 ## Part 0 — See your work list before you change anything
