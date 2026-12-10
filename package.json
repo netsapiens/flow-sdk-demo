@@ -15,7 +15,7 @@
     "format:fix": "prettier --write ."
   },
   "dependencies": {
-    "@netsapiens/flow-sdk": "^0.4.0",
+    "@netsapiens/flow-sdk": "^0.4.2",
     "loglevel": "^1.9.2",
     "react": "19.2.0",
     "react-dom": "19.2.0"
