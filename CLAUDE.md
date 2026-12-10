@@ -56,7 +56,7 @@ style={...}>`, `<h2>`, `<table>`, `<pre>`. Use `Box`, `Button`, `Typography`,
 
 ### What the kit has
 
-Verified against the host's `src/lib/sdk/ui/flowUi.ts`. Forty-one components on
+Verified against the host's `src/lib/sdk/ui/flowUi.ts`. Fifty-three components on
 `ui`, plus nine shells on `ui.templates`:
 
 ```
@@ -67,24 +67,46 @@ RadioGroup  SearchField  Select  Stack  StatBlock  Switch  Table  TableBody
 TableCell  TableHead  TableRow  Tabs  TextField  ToggleButton
 ToggleButtonGroup  Tooltip  Typography
 
+Flow 0.4.2+ (NOT usable here yet: needs flow-sdk 0.4.2 + host PR #1062):
+Accordion  AccordionDetails  AccordionSummary  Badge  Breadcrumbs  Dialog
+Drawer  Menu  MenuItem  SettingsTabs  Skeleton  Snackbar
+
 templates: PageTemplate  PageTemplateWithExtensions  FormTemplate  FormPanel
            SidePanel  DatagridTemplate  DashboardTemplate  CarouselTemplate
            SideTrayComponents
 ```
 
-`src/pages/ComponentShowcasePage.tsx` renders every one of them with a live demo
-and a snippet — read that before writing anything new.
+⚠️ **The twelve 0.4.2 members are not available to this demo yet.** They need
+`@netsapiens/flow-sdk` 0.4.2 (unpublished) and the host change in
+netsapiens-horizon PR #1062. The demo depends on flow-sdk `^0.4.0`, whose `FlowUI`
+type has none of them, so destructuring one from `ui` fails the typecheck with
+TS2339. Do not use them until the demo's flow-sdk dependency moves to 0.4.2; they
+are listed so you know they are coming, not as an invitation.
+
+`TextField`, `Select`, `TextArea` and `DatePicker` also take
+`labelPlacement='above'` from Flow 0.4.2 (same caveat), for the label style of Flow's own
+forms (static, above the input). The default, `'floating'`, is unchanged.
+
+`src/pages/ComponentShowcasePage.tsx` renders the first forty-one with a live
+demo and a snippet — read that before writing anything new. The 0.4.2 twelve are
+not in it yet; once 0.4.2 is published, the flow-sdk README's "Overlays,
+navigation and feedback" section lists their props.
 
 ### What it genuinely does not have
 
-| Wanted                        | Use instead                                                                   |
-| ----------------------------- | ----------------------------------------------------------------------------- |
-| `CardActionArea`              | `Card` with `onClick` — the host renders one internally, keyboard-reachable   |
-| `Dialog` / `Drawer`           | `templates.SidePanel`, the platform's own right-hand drawer                   |
-| `Menu`                        | nothing yet; say so rather than hand-rolling a popper                         |
-| `Accordion`                   | nothing yet                                                                   |
-| `Badge`, `Skeleton`, progress | nothing yet — a widget's loading state is the host's job, via `refreshPolicy` |
-| `Snackbar`                    | nothing yet; `Alert` in place, or the host's own notifications                |
+| Wanted           | Use instead                                                                                        |
+| ---------------- | -------------------------------------------------------------------------------------------------- |
+| `CardActionArea` | `Card` with `onClick` — the host renders one internally, keyboard-reachable                        |
+| progress bar     | nothing yet — a widget's loading state is the host's job, via `refreshPolicy`; `Skeleton` in place |
+
+`Dialog`, `Drawer`, `Menu`, `Accordion`, `Badge`, `Skeleton` and `Snackbar`
+used to be listed here. They are in the kit from Flow 0.4.2 (see above), but not
+on the flow-sdk 0.4.0 types this demo builds against. Once the dependency moves
+to 0.4.2 they are optional on `FlowUI` and `undefined` on an older host, so
+destructure them as optional and fall back.
+`Drawer` is the platform's own side panel, so it docks beside the comm rail like
+`templates.SidePanel`. `Snackbar` is a transient toast, not
+`sdk.sendNotification()`, which makes a persistent notification.
 
 > **This table was wrong for a while, and it cost real work.** It used to list
 > `Table`, `Grid`, `List` and a `Code` block as missing, long after the host
@@ -104,12 +126,6 @@ components not available</div>` at the top of a page component — by
 3. **Inline text semantics** inside a `Typography`/`Box` — `<strong>`, `<em>`,
    `<code>`, `<li>`. They carry no color of their own and inherit from the host
    component above them.
-4. **The highlight overlay** in `src/integration/highlightExtensions.ts`, a
-   presenter tool approved for UGM 2026. It draws plain DOM outlines and zone
-   labels over the host page, in one fixed orange, so a demo or a screenshot shows
-   which pieces are this app's and which are Flow's. It sits above the page and
-   ignores the pointer; it is not app UI. Keep it to that one module. Its toggle
-   (`TopbarHighlightToggle`) is an ordinary kit button.
 
 ### Checking your work
 

@@ -5,7 +5,6 @@ import type {
 } from '@netsapiens/flow-sdk';
 
 import { appSdk } from '../integration/appSdk';
-import { markPanel } from '../integration/panelMarker';
 import { CrmContactPanel } from '../panels/CrmContactPanel';
 import { CRM_ICON } from '../panels/CrmSearchPanel';
 import { externalParty } from '../services/callParty';
@@ -45,7 +44,7 @@ function openInCrm({ pageContext }: ExtensionActionContext) {
     subtitle: 'Example CRM · opened from a Call Logs row',
     width: 'sm',
     icon: CRM_ICON,
-    component: markPanel('crm-contact', Panel),
+    component: Panel,
   });
 }
 
