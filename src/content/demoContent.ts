@@ -206,7 +206,7 @@ export const WALKTHROUGH: WalkthroughItem[] = [
   {
     label: 'Component Showcase',
     desc: 'A reference page rendering every shared MUI Aurora component available via flowContext.ui.',
-    nav: '/apps/component-showcase',
+    nav: '/apps/flow-sdk-demo/component-showcase',
     badge: 'success',
   },
 ];
@@ -234,7 +234,8 @@ export const CODE_EXAMPLES: CodeExample[] = [
     title: 'Contribute a header button (declare the intent, not the styling)',
     code: `// Say what the button IS. The host renders it exactly as it renders its
 // own header buttons, so it cannot drift from the page it sits on.
-// 'secondary' is the default; 'primary' and 'danger' are the other intents.
+// 'primary' is the page's main action, drawn as Flow draws Add user;
+// 'secondary' (the default) and 'danger' are the other intents.
 sdk.registerDynamicExtension({
   id: 'demo-analyze-calls',
   zone: 'page-header-actions',
@@ -245,7 +246,7 @@ sdk.registerDynamicExtension({
       id: 'analyze-calls',
       label: 'Analyze calls',
       icon: 'material-symbols:query-stats',
-      intent: 'secondary',
+      intent: 'primary',
       // Page state arrives at click time. On a table page the host publishes
       // rows / selectedRows, so an action can work on the user's selection.
       // An action gets no SDK handle: keep your own (here, appSdk).
@@ -254,6 +255,9 @@ sdk.registerDynamicExtension({
         const calls = selectedRows?.length ? selectedRows : rows;
         appSdk.current?.openSidePanel({
           title: 'Call analysis',
+          // The host draws these in the panel's footer, as Flow's own panels
+          // have theirs. With no onClick, a button closes the panel.
+          actions: [{ id: 'close', label: 'Close' }],
           component: (props) => <CallAnalysisPanel {...props} rows={calls} />,
         });
       },

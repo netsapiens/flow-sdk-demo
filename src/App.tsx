@@ -3,7 +3,8 @@
  *
  * This is the orchestrator: it initializes the SDK and, in a single effect,
  * registers everything the demo contributes to the host —
- *   - 7 full-page routes       (sdk.registerRoute)
+ *   - 7 full-page routes, 4 of them in one page group (sdk.registerRoute)
+ *   - 2 tabs: one in the comms rail, one in Edit site (sdk.registerTab)
  *   - 11 zone extensions        (sdk.registerDynamicExtension)
  *   - 1 dynamic table column    (sdk.registerDynamicColumn)
  *   - 9 dashboard widgets       (sdk.registerWidget)
@@ -30,6 +31,15 @@
  * nothing. Prefer a tier name over a scope list — the host resolves the name
  * against its current membership, while a list is a snapshot that silently loses
  * access as tiers change.
+ *
+ * ── A group of pages, and a page in Flow's own group (SDK 0.4.2) ──────────
+ * The four pages under Apps sit in one group the app owns ("Flow SDK Demo"),
+ * the way an app with several pages keeps them together: `group: true` and no
+ * component, then pages whose parentPath is the group. The group's own URL
+ * opens its first page, so `/apps/flow-sdk-demo` still lands on the overview.
+ * Recording QA Review sits inside Flow's own Call center group, beside Queues
+ * and Reports, by naming that group's address as its parentPath. A page never
+ * goes under one of Flow's own pages (Settings, Users): the host refuses it.
  *
  * ── Domain-scoped pages (SDK 0.2.9) ───────────────────────────────────────
  * CRM Sync registers under `parentPath: '/manage/:domain'` — the one parent
@@ -73,6 +83,8 @@ import LiveOperationsPage from './pages/liveOperations/LiveOperationsPage';
 import RecordingQaReviewPage from './pages/RecordingQaReviewPage';
 import VendorDashboardPage from './pages/VendorDashboardPage';
 import { createCallEventHandler } from './services/callEnrichment';
+import { CrmCallTab } from './tabs/CrmCallTab';
+import { SiteCrmTab } from './tabs/SiteCrmTab';
 import { CallVolumeChart } from './widgets/CallVolumeChart';
 import { IntegrationHealthPanel } from './widgets/IntegrationHealthPanel';
 import { LiveCallsWidget } from './widgets/LiveCallsWidget';
@@ -286,13 +298,31 @@ export default function App(flowContext: FlowContext) {
     // ============================================================
     // 1. FULL PAGE ROUTES — added to the Apps, Manage and My Account menus
     // ============================================================
+    // A GROUP: a menu node that holds pages and renders nothing (`group: true`,
+    // no component). Its URL opens its first visible page. The pages below
+    // name it as their parentPath. Like Flow's own nested entries, they carry
+    // no icon of their own; the group has the one.
     registerAppRoute(sdk, {
-      id: 'ucaas-demo-page',
+      id: 'ucaas-demo-group',
       parentPath: '/apps',
       path: 'flow-sdk-demo',
       label: 'Flow SDK Demo',
       icon: 'mdi:rocket-launch',
       placement: { last: true },
+      group: true,
+    }).catch((error) =>
+      console.error('[Demo App] Failed to register the page group:', error),
+    );
+
+    registerAppRoute(sdk, {
+      id: 'ucaas-demo-page',
+      parentPath: '/apps/flow-sdk-demo',
+      path: 'overview',
+      label: 'Overview',
+      // The page the group's own URL opens. In a group of your own, pages list
+      // in the order you register them: placement anchors name Flow's own
+      // entries, never another app page.
+      placement: { first: true },
       component: withZoneTestId(
         DemoPageWithContext,
         routeTestId('ucaas-demo-page'),
@@ -306,10 +336,9 @@ export default function App(flowContext: FlowContext) {
     // card refused with the host's own message, which is half of the lesson.
     registerAppRoute(sdk, {
       id: 'ucaas-live-operations',
-      parentPath: '/apps',
+      parentPath: '/apps/flow-sdk-demo',
       path: 'live-operations',
       label: 'Live Operations',
-      icon: 'mdi:monitor-dashboard',
       component: withZoneTestId(
         LiveOperationsPageWithContext,
         routeTestId('ucaas-live-operations'),
@@ -320,11 +349,9 @@ export default function App(flowContext: FlowContext) {
 
     registerAppRoute(sdk, {
       id: 'ucaas-component-showcase',
-      parentPath: '/apps',
+      parentPath: '/apps/flow-sdk-demo',
       path: 'component-showcase',
       label: 'Component Showcase',
-      icon: 'mdi:palette',
-      placement: { first: true },
       // `/apps` carries no section floor, so this declaration is the ONLY
       // thing gating the page — the case where `requiredScopes` does real
       // work rather than narrowing something the host already enforces. It
@@ -400,10 +427,9 @@ export default function App(flowContext: FlowContext) {
     // — neither means anything when the app decided the layout.
     registerAppRoute(sdk, {
       id: 'ucaas-vendor-dashboard',
-      parentPath: '/apps',
+      parentPath: '/apps/flow-sdk-demo',
       path: 'example-crm',
       label: 'Example CRM',
-      icon: 'mdi:view-dashboard-outline',
       component: withZoneTestId(
         VendorDashboardPageWithContext,
         routeTestId('ucaas-vendor-dashboard'),
@@ -414,31 +440,23 @@ export default function App(flowContext: FlowContext) {
 
     registerAppRoute(sdk, {
       id: 'ucaas-recording-qa-review',
-      // Mounts under the host's /home/$ dynamic-route outlet (→
-      // /home/recording-qa-review), which puts it in the My Account menu —
-      // the third menu tree this app extends, alongside Apps and Manage.
+      // INSIDE ONE OF FLOW'S OWN GROUPS. A domain's Call center is a native
+      // group (Dashboard, Queues, Agents, Supervisors, Settings, Reports), and
+      // naming its address as the parentPath puts this page among them, after
+      // Reports (→ /manage/acme.example.com/call-center/recording-qa-review).
+      // QA review of recordings is supervisor work, so it belongs where the
+      // supervisors already are, and the group's own gate covers it.
       //
-      // This was "Call Recordings" until it was noticed that it duplicated
-      // the host: Call Logs already plays and downloads every recording. It
-      // is now a mock QA review queue — data on top of the recordings that
-      // Flow does not have — and stays the reference DatagridTemplate page.
+      // A group takes pages; one of Flow's PAGES never does. A parentPath of
+      // '/manage/:domain/users' or '/home/settings' is refused at registration,
+      // with a logged reason, and the page is never listed.
       //
-      // '/home' is the right prefix even though the menu reads "My Account":
-      // the label, the host's section id ('myaccount') and the URL prefix are
-      // three different strings for one tree. '/myaccount' is not a route.
-      // Older hosts resolve this URL but show no menu entry for it; see
-      // "Choosing a menu — parentPath" in the README.
-      //
-      // Placed right after Call Logs, where the recordings it reviews play.
-      // The anchor is matched by normalizing the menu item's NAME, not its
-      // path: 'call-logs' resolves the My Account item named 'CALL_LOGS'
-      // (both normalize to 'calllogs'). That its path is /home/call-logs
-      // is a coincidence the match does not rely on.
-      parentPath: '/home',
+      // It is a mock QA review queue, the demo's reference DatagridTemplate
+      // list page: data on top of the recordings that Flow does not have.
+      parentPath: '/manage/:domain/call-center',
       path: 'recording-qa-review',
       label: 'Recording QA Review',
-      icon: 'mdi:clipboard-check-outline',
-      placement: { after: 'call-logs' },
+      placement: { after: 'reports' },
       component: withZoneTestId(
         RecordingQaReviewPageWithContext,
         routeTestId('ucaas-recording-qa-review'),
@@ -449,6 +467,32 @@ export default function App(flowContext: FlowContext) {
         error,
       ),
     );
+
+    // ============================================================
+    // 1b. TABS — a whole tab beside Flow's own (SDK 0.4.2, Flow 46.0+)
+    // ============================================================
+    // The comms rail is on every page, so its tab takes no routes: it shows
+    // the call the user is dealing with, as Example CRM knows it.
+    sdk.registerTab({
+      zone: 'comm-rail-tabs',
+      id: 'crm',
+      label: 'CRM',
+      icon: 'mdi:card-account-details-outline',
+      placement: { after: 'chat' },
+      component: CrmCallTab,
+    });
+    // A tab in Flow's own Edit site panel, after Basic. It saves with the
+    // panel's Save through registerFormHooks: no Save button of its own.
+    // Literals, like every zone and formType: the platform analyser reads the
+    // app's declared surface from string literals in the submitted source.
+    sdk.registerTab({
+      zone: 'form-tabs',
+      formType: 'site',
+      id: 'site-crm',
+      label: 'CRM',
+      placement: { after: 'basic' },
+      component: SiteCrmTab,
+    });
 
     // ============================================================
     // 2. CALL EVENTS — enrich inbound calls from the mock CRM
@@ -828,6 +872,8 @@ export default function App(flowContext: FlowContext) {
       // page component changes, and each registerAppRoute above would
       // otherwise register its id a second time.
       unregisterAppRoutes(sdk);
+      sdk.unregisterTab('crm');
+      sdk.unregisterTab('site-crm');
     };
   }, [
     sdk,

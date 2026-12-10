@@ -23,7 +23,8 @@ type RouteConfig = Parameters<RemoteAppSDK['registerRoute']>[0];
 /** Labels by route id; English is the label each route registers with. */
 const LABELS: Record<Exclude<AppLanguage, 'en'>, Record<string, string>> = {
   fr: {
-    'ucaas-demo-page': 'Démo du SDK Flow',
+    'ucaas-demo-group': 'Démo du SDK Flow',
+    'ucaas-demo-page': 'Aperçu',
     'ucaas-live-operations': 'Opérations en direct',
     'ucaas-component-showcase': 'Vitrine des composants',
     'ucaas-crm-integration': 'Intégration CRM',
@@ -32,7 +33,8 @@ const LABELS: Record<Exclude<AppLanguage, 'en'>, Record<string, string>> = {
     'ucaas-recording-qa-review': 'Revue qualité des enregistrements',
   },
   es: {
-    'ucaas-demo-page': 'Demo del SDK de Flow',
+    'ucaas-demo-group': 'Demo del SDK de Flow',
+    'ucaas-demo-page': 'Resumen',
     'ucaas-live-operations': 'Operaciones en vivo',
     'ucaas-component-showcase': 'Catálogo de componentes',
     'ucaas-crm-integration': 'Integración CRM',

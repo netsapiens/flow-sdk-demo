@@ -17,9 +17,10 @@
  * from its `onChange`, and results are `List > ListItem > ListItemText`.
  */
 import type { SidePanelContentProps } from '@netsapiens/flow-sdk';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 
 import { MOCK_CRM_DIRECTORY, searchCrmDirectory } from '../mocks/crm';
+import { closeAction, openCrmAction } from './footerActions';
 
 /** One icon for "the example CRM", wherever the app opens it from. */
 export const CRM_ICON = 'mdi:card-account-details-outline';
@@ -35,12 +36,10 @@ function initials(name: string): string {
     .join('');
 }
 
-export function CrmSearchPanel({ context, close }: SidePanelContentProps) {
+export function CrmSearchPanel({ context, setActions }: SidePanelContentProps) {
   const {
     Stack,
     Typography,
-    Divider,
-    Button,
     Chip,
     SearchField,
     TextField,
@@ -50,6 +49,11 @@ export function CrmSearchPanel({ context, close }: SidePanelContentProps) {
     Avatar,
   } = context.ui ?? {};
   const [query, setQuery] = useState('');
+
+  // Footer buttons Flow draws: Open Example CRM, then Close.
+  useEffect(() => {
+    setActions?.([...openCrmAction(context), closeAction(context)]);
+  }, [setActions, context]);
 
   if (!Stack || !Typography) return null;
 
@@ -121,29 +125,6 @@ export function CrmSearchPanel({ context, close }: SidePanelContentProps) {
             </Typography>
           ))}
         </Stack>
-      )}
-
-      {Button && (
-        <>
-          {Divider && <Divider />}
-          <Stack direction='row' spacing={1} justifyContent='flex-end'>
-            {/* The CRM's own full view lives on a page this app registers. */}
-            {context.navigate ? (
-              <Button
-                variant='text'
-                onClick={() => {
-                  close();
-                  context.navigate?.('/apps/example-crm');
-                }}
-              >
-                Open Example CRM
-              </Button>
-            ) : null}
-            <Button variant='text' onClick={close}>
-              {context.t?.('CLOSE') ?? 'Close'}
-            </Button>
-          </Stack>
-        </>
       )}
     </Stack>
   );

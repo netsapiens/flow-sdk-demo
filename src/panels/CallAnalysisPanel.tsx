@@ -85,7 +85,6 @@ interface CallAnalysisPanelProps extends SidePanelContentProps {
 
 export function CallAnalysisPanel({
   context,
-  close,
   rows,
   fromSelection,
 }: CallAnalysisPanelProps) {
@@ -95,14 +94,13 @@ export function CallAnalysisPanel({
     Alert,
     Chart,
     Donut,
-    Button,
     Table,
     TableHead,
     TableBody,
     TableRow,
     TableCell,
   } = context.ui ?? {};
-  if (!Stack || !Typography || !Button) return null;
+  if (!Stack || !Typography) return null;
 
   if (rows.length === 0) {
     return (
@@ -113,9 +111,6 @@ export function CallAnalysisPanel({
             again.
           </Alert>
         ) : null}
-        <Button variant='text' onClick={close}>
-          Close
-        </Button>
       </Stack>
     );
   }
@@ -215,10 +210,6 @@ export function CallAnalysisPanel({
           </Table>
         </Stack>
       ) : null}
-
-      <Button variant='text' onClick={close}>
-        Close
-      </Button>
     </Stack>
   );
 }

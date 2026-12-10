@@ -11,14 +11,22 @@
  * does not know gets a lead instead of an activity.
  *
  * Opened through the host's side panel (`useSidePanel(context).open`), so it
- * receives `{ context, close }` like every panel body, plus the call the row
- * closed over.
+ * receives `{ context, close, setActions }` like every panel body, plus the
+ * call the row closed over.
+ *
+ * Its Save follows Flow's form rule, the way a Flow panel's Submit does: the
+ * button is declared in the footer Flow draws (`setActions`), it stays enabled,
+ * and it validates on click. `onValidate` marks the note (required, with its
+ * error under the field) and stops the save while it is empty; Flow then shows
+ * "Some fields need attention before saving." above the buttons and moves focus
+ * to the note. Once saved, the footer is just Close.
  */
 import type { SidePanelContentProps } from '@netsapiens/flow-sdk';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 
 import type { CallerInfo } from '../services/callEnrichment';
 import { formatDealValue } from '../mocks/crm';
+import { closeAction } from './footerActions';
 
 const VENDOR_NAME = 'Example CRM';
 const VENDOR_CRM_BASE_URL = 'https://app.example-crm.example';
@@ -50,14 +58,46 @@ function writeBack(call: CallerInfo, note: string): void {
   console.groupEnd();
 }
 
-export function LogNotePanel({ context, close, call }: LogNotePanelProps) {
-  const { Alert, Button, Chip, Divider, Stack, TextField, Typography } =
+export function LogNotePanel({ context, setActions, call }: LogNotePanelProps) {
+  const { Alert, Chip, Divider, Stack, TextField, Typography } =
     context.ui ?? {};
   const [note, setNote] = useState('');
   const [saved, setSaved] = useState(false);
-  if (!Stack || !Typography || !TextField || !Button) return null;
-
+  // Errors show once Save has been tried, as on Flow's own forms: an empty
+  // field is not an error before the user has had the chance to fill it.
+  const [tried, setTried] = useState(false);
   const known = Boolean(call.company);
+  const noteError = note.trim() ? undefined : 'Write a note to save';
+
+  // The footer Flow draws. Re-declared whenever what the handlers read changes,
+  // so Save always sees the current note.
+  useEffect(() => {
+    if (saved) {
+      setActions?.([closeAction(context)]);
+      return;
+    }
+    setActions?.([
+      { id: 'cancel', label: context.t?.('CANCEL') ?? 'Cancel' },
+      {
+        id: 'save',
+        label: known ? 'Save to CRM' : 'Create lead',
+        intent: 'primary',
+        // Mark the field, then say whether the save may go ahead. `false`
+        // stops it with Flow's own "Some fields need attention" notice.
+        onValidate: () => {
+          setTried(true);
+          return noteError ? false : undefined;
+        },
+        onClick: () => {
+          writeBack(call, note.trim());
+          setSaved(true);
+        },
+      },
+    ]);
+  }, [setActions, context, saved, known, noteError, call, note]);
+
+  if (!Stack || !Typography || !TextField) return null;
+
   const facts: [string, string][] = known
     ? [
         ['Contact', call.callerName ?? '—'],
@@ -124,11 +164,14 @@ export function LogNotePanel({ context, close, call }: LogNotePanelProps) {
 
       <TextField
         label='Note'
+        required
         fullWidth
         multiline
         minRows={4}
         value={note}
         disabled={saved}
+        error={tried && !!noteError}
+        helperText={tried ? noteError : undefined}
         onChange={(e) => setNote(e.target.value.slice(0, 2000))}
       />
 
@@ -139,26 +182,6 @@ export function LogNotePanel({ context, close, call }: LogNotePanelProps) {
             : `Lead created in ${VENDOR_NAME} (mock — the request is in the browser console).`}
         </Alert>
       ) : null}
-
-      <Stack direction='row' spacing={1} justifyContent='flex-end'>
-        <Button variant='text' onClick={close}>
-          {saved
-            ? (context.t?.('CLOSE') ?? 'Close')
-            : (context.t?.('CANCEL') ?? 'Cancel')}
-        </Button>
-        {saved ? null : (
-          <Button
-            variant='contained'
-            disabled={!note.trim()}
-            onClick={() => {
-              writeBack(call, note.trim());
-              setSaved(true);
-            }}
-          >
-            {known ? 'Save to CRM' : 'Create lead'}
-          </Button>
-        )}
-      </Stack>
     </Stack>
   );
 }
