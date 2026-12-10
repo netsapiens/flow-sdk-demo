@@ -25,6 +25,17 @@ export { default as ChipSection } from './ChipSection';
 export { default as AvatarSection } from './AvatarSection';
 export { default as TooltipSection } from './TooltipSection';
 export { default as TabsSection } from './TabsSection';
+export { default as BadgeSection } from './BadgeSection';
+export { default as BreadcrumbsSection } from './BreadcrumbsSection';
+export { default as AccordionSection } from './AccordionSection';
+export { default as SettingsTabsSection } from './SettingsTabsSection';
+export { default as SkeletonSection } from './SkeletonSection';
+
+// Overlays
+export { default as DialogSection } from './DialogSection';
+export { default as DrawerSection } from './DrawerSection';
+export { default as MenuSection } from './MenuSection';
+export { default as SnackbarSection } from './SnackbarSection';
 
 // Data display
 export { default as ListSection } from './ListSection';

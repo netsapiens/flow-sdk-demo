@@ -40,9 +40,12 @@ import { SHOWCASE_TEXT } from '../content/i18n/showcase';
 import { useAppText } from '../i18n/useAppText';
 import { type ZoneMarkerProps } from '../integration/withZoneTestId';
 import {
+  AccordionSection,
   ActivityListSection,
   AlertSection,
   AvatarSection,
+  BadgeSection,
+  BreadcrumbsSection,
   ButtonsSection,
   CardSection,
   CarouselSection,
@@ -50,16 +53,22 @@ import {
   CheckboxSection,
   ChipSection,
   DataGridSection,
+  DialogSection,
+  DrawerSection,
   GroupHeading,
   IconButtonSection,
   IntroSection,
   LayoutSection,
   ListSection,
+  MenuSection,
   RadioGroupSection,
   RadioSection,
   SearchFieldSection,
   SelectSection,
+  SettingsTabsSection,
   SidePanelSection,
+  SkeletonSection,
+  SnackbarSection,
   StatBlockSection,
   SwitchSection,
   TableSection,
@@ -139,7 +148,18 @@ export default function ComponentShowcasePage({ ...marker }: ZoneMarkerProps) {
           <ChipSection />
           <AvatarSection />
           <TooltipSection />
+          <BadgeSection />
           <TabsSection />
+          <BreadcrumbsSection />
+          <AccordionSection />
+          <SettingsTabsSection />
+          <SkeletonSection />
+
+          <GroupHeading {...text.groups.overlays} />
+          <DialogSection />
+          <DrawerSection />
+          <MenuSection />
+          <SnackbarSection />
 
           <GroupHeading {...text.groups.data} />
           <ListSection />

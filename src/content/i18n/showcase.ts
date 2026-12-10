@@ -40,6 +40,11 @@ const en = {
       blurb:
         'Telling the user what happened, what something is, and where they are.',
     },
+    overlays: {
+      title: 'Overlays',
+      blurb:
+        'Things that open over or beside the page: a dialog, a side panel, a menu, a passing toast. Each is Flow’s own, so it docks, stacks and takes focus as Flow’s do.',
+    },
     data: {
       title: 'Data display',
       blurb:
@@ -136,6 +141,11 @@ const fr: ShowcaseText = {
       blurb:
         'Dire à l’utilisateur ce qui s’est passé, ce qu’est une chose et où il se trouve.',
     },
+    overlays: {
+      title: 'Superpositions',
+      blurb:
+        'Ce qui s’ouvre par-dessus ou à côté de la page : une boîte de dialogue, un panneau latéral, un menu, une notification passagère. Chacun est celui de Flow : il se place, s’empile et prend le focus comme ceux de Flow.',
+    },
     data: {
       title: 'Affichage des données',
       blurb:
@@ -228,6 +238,11 @@ const es: ShowcaseText = {
     feedback: {
       title: 'Avisos y navegación',
       blurb: 'Decirle al usuario qué pasó, qué es algo y dónde está.',
+    },
+    overlays: {
+      title: 'Superposiciones',
+      blurb:
+        'Lo que se abre sobre la página o a su lado: un diálogo, un panel lateral, un menú, un aviso pasajero. Cada uno es el de Flow, así que se acopla, se apila y toma el foco como los de Flow.',
     },
     data: {
       title: 'Presentación de datos',
