@@ -114,15 +114,15 @@ retained live feeds** (`sdk.streams`), an **on-demand side panel**, and a
 
 ### Full-page routes — `sdk.registerRoute()`
 
-| Page                | Menu location                  | Notes                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
-| ------------------- | ------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Flow SDK Demo       | Apps                           | The overview/walkthrough page (`pages/DemoPage.tsx`).                                                                                                                                                                                                                                                                                                                                                                                                                            |
-| Component Showcase  | Apps                           | Reference for every shared MUI Aurora component (`pages/ComponentShowcasePage.tsx`).                                                                                                                                                                                                                                                                                                                                                                                             |
-| Live Operations     | Apps                           | **The `sdk.streams` example.** Leads with what the host cannot show: every feed's status (including the host's refusal for users whose scope does not allow it), Flow's live calls joined to the mock CRM (VIPs and open deals on the line, agents and the account on their call), and the call-record update lifecycle (`pages/liveOperations/LiveOperationsPage.tsx`).                                                                                                         |
-| Example CRM         | Apps                           | A vendor dashboard page built on `templates.DashboardTemplate`: the host's grid, card frames and range control on a page the app owns (`pages/VendorDashboardPage.tsx`).                                                                                                                                                                                                                                                                                                         |
-| CRM Integration     | Manage (after _Call Logs_)     | **Platform-level** CRM connection and settings — connection status, which domains sync, field mapping, last sync (sample data). Registered into the Manage menu to show the Manage tree can be extended, not just Apps (`pages/CrmIntegrationPage.tsx`).                                                                                                                                                                                                                         |
-| CRM Sync            | Manage, **inside a domain**    | **Domain-scoped.** Registered once at `/manage/:domain`, so it mounts under whichever domain an admin has drilled into and reads that domain with `useManagingDomain()` — one registration, every domain (`pages/DomainCrmSyncPage.tsx`).                                                                                                                                                                                                                                        |
-| Recording QA Review | My Account (after _Call Logs_) | **The reference list page**, over a mock QA review queue (agent, reviewer, score, flags) — data the host does not have; playback stays in Call Logs. Everything — search, filter, columns, export, refresh, checkbox selection, master-detail and the pagination footer — comes from `DatagridTemplate`; the primary action ("Assign N selected to me") sits in `PageTemplate`'s header `actions`. Shows the /home tree can be extended too (`pages/RecordingQaReviewPage.tsx`). |
+| Page                | Menu location                   | Notes                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
+| ------------------- | ------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Overview            | Apps › Flow SDK Demo            | The overview/walkthrough page, first in the app's own **page group** (`/apps/flow-sdk-demo`, which opens it) (`pages/DemoPage.tsx`).                                                                                                                                                                                                                                                                                                                                                            |
+| Component Showcase  | Apps › Flow SDK Demo            | Reference for every shared MUI Aurora component (`pages/ComponentShowcasePage.tsx`).                                                                                                                                                                                                                                                                                                                                                                                                            |
+| Live Operations     | Apps › Flow SDK Demo            | **The `sdk.streams` example.** Leads with what the host cannot show: every feed's status (including the host's refusal for users whose scope does not allow it), Flow's live calls joined to the mock CRM (VIPs and open deals on the line, agents and the account on their call), and the call-record update lifecycle (`pages/liveOperations/LiveOperationsPage.tsx`).                                                                                                                        |
+| Example CRM         | Apps › Flow SDK Demo            | A vendor dashboard page built on `templates.DashboardTemplate`: the host's grid, card frames and range control on a page the app owns (`pages/VendorDashboardPage.tsx`).                                                                                                                                                                                                                                                                                                                        |
+| CRM Integration     | Manage (after _Call Logs_)      | **Platform-level** CRM connection and settings — connection status, which domains sync, field mapping, last sync (sample data). Registered into the Manage menu to show the Manage tree can be extended, not just Apps (`pages/CrmIntegrationPage.tsx`).                                                                                                                                                                                                                                        |
+| CRM Sync            | Manage, **inside a domain**     | **Domain-scoped.** Registered once at `/manage/:domain`, so it mounts under whichever domain an admin has drilled into and reads that domain with `useManagingDomain()` — one registration, every domain (`pages/DomainCrmSyncPage.tsx`).                                                                                                                                                                                                                                                       |
+| Recording QA Review | Manage › a domain › Call center | **The reference list page**, over a mock QA review queue (agent, reviewer, score, flags) — data the host does not have; playback stays in Call Logs. Everything — search, filter, columns, export, refresh, checkbox selection, master-detail and the pagination footer — comes from `DatagridTemplate`; the primary action ("Assign N selected to me") sits in `PageTemplate`'s header `actions`. Sits inside Flow's own Call center group, after Reports (`pages/RecordingQaReviewPage.tsx`). |
 
 #### Choosing a menu — `parentPath`
 
@@ -143,44 +143,63 @@ section id is `myaccount`, and its URL prefix is `/home` — three different
 strings for the same tree. Use `/home`; `/myaccount` is not a route and will
 render a menu entry pointing at a URL that 404s.
 
-Registering Recording QA Review under `/home` is what puts it in My Account:
+**Under a prefix, a page can sit in three places** _(flow-sdk 0.4.2, Flow
+46.0+)_: at the menu's top level, in a **group of your own**, or in **one of
+Flow's own groups**. Never under one of Flow's own _pages_.
 
-```ts
-sdk.registerRoute({
-  id: 'ucaas-recording-qa-review',
-  parentPath: '/home', // → My Account, at /home/recording-qa-review
-  path: 'recording-qa-review',
-  label: 'Recording QA Review',
-  placement: { after: 'call-logs' },
-  component: RecordingQaReviewPage,
-});
-```
+- **Your own group.** A group is a menu node that holds pages and renders
+  nothing: `group: true` and no `component`. Its pages name it as their
+  `parentPath`. Its URL opens its first page. The demo's four Apps pages live in
+  one ("Flow SDK Demo"):
 
-**Only direct children of a routable prefix work.** The host resolves a URL one
-segment at a time and every segment must itself be a registered dynamic route,
-so nesting under a host page does not work even when that page exists:
+  ```ts
+  sdk.registerRoute({
+    id: 'ucaas-demo-group',
+    parentPath: '/apps',
+    path: 'flow-sdk-demo',
+    label: 'Flow SDK Demo',
+    icon: 'mdi:rocket-launch',
+    group: true,
+  });
+  sdk.registerRoute({
+    id: 'ucaas-live-operations',
+    parentPath: '/apps/flow-sdk-demo', // → /apps/flow-sdk-demo/live-operations
+    path: 'live-operations',
+    label: 'Live Operations',
+    component: LiveOperationsPage,
+  });
+  ```
 
-```ts
-parentPath: '/home'; // ✅ → /home/recording-qa-review
-parentPath: '/home/settings'; // ❌ 'settings' is a static host page, not a
-//    dynamic route — the URL cannot resolve
-```
+- **One of Flow's groups.** Name the group's address as the `parentPath`, and
+  the page joins Flow's own entries there. Recording QA Review sits in a
+  domain's Call center, after Reports:
 
-A nested `parentPath` fails in a confusing way: the menu entry renders (the host
-matches it to the static parent) but the URL 404s. If you want a page to sit
-visually beneath an existing item, register it at the prefix and position it
-with `placement` instead.
+  ```ts
+  sdk.registerRoute({
+    id: 'ucaas-recording-qa-review',
+    parentPath: '/manage/:domain/call-center', // a native group
+    path: 'recording-qa-review',
+    label: 'Recording QA Review',
+    placement: { after: 'reports' },
+    component: RecordingQaReviewPage,
+  });
+  ```
 
-`placement` anchors match on a **normalized** menu label, not a path. In the
-example above `after: 'call-logs'` resolves the My Account item whose name is
-`CALL_LOGS` — both normalize to `calllogs`. The match uses the item's name, not
-its path (`/home/call-logs`). Unmatched anchors fall back to the end of the menu.
+- **Never under one of Flow's pages.** Settings, Users, Phone numbers are pages,
+  not groups. A `parentPath` under one is refused at registration, with a
+  logged reason, and the page is never listed:
 
-> **Host version:** menu entries for `/home` require the host-side fix that
-> maps the `myaccount` section to the `/home` prefix. On earlier hosts the route
-> still resolves — `/home/recording-qa-review` loads if entered directly — but no
-> menu entry appears, and nothing is logged to say why. `/apps`, `/manage` and
-> `/platform` are unaffected.
+  ```ts
+  parentPath: '/home/settings'; // ❌ refused: Settings is a page, not a group
+  ```
+
+Pages inside a group carry no icon unless you give one, the way Flow draws its
+own nested entries. The full list of Flow's groups is in the flow-sdk README
+("Navigation — nested pages and groups").
+
+`placement` anchors match the ids of the entries beside the page: Flow's entry
+ids in a native group (`after: 'reports'`), your own route ids in your group
+(`after: 'ucaas-demo-page'`). Unmatched anchors fall back to the end.
 
 #### Following the domain being managed — `/manage/:domain`
 
@@ -263,7 +282,7 @@ required.
 
 Opens Flow's shared `SidePanel` drawer (one instance mounted by the host) with
 app-provided React content, from anywhere — an extension, a page, or a call
-handler. The content component receives `{ context, close }`.
+handler. The content component receives `{ context, close, setActions }`.
 
 ```tsx
 const { open } = useSidePanel(context); // an extension's, widget's or column's own context
@@ -280,6 +299,43 @@ caller's record in the example CRM, or Create contact on no match) and from the
 **global topbar CRM launcher** (`CrmSearchPanel` — a contact search). Both show
 the app's own data: the host already has a call-details drawer and a Help
 Center, so an app panel that repeated either would only duplicate Flow.
+
+**A panel's buttons are Flow's** _(flow-sdk 0.4.2, Flow 46.0+)_. A panel never
+draws its own Close or Save in its body. It declares them, with `actions` when
+opening it or `setActions` from the body, and Flow draws them in the panel's
+pinned footer with its own buttons: Close soft grey and right-aligned, the main
+action last and filled. A Save follows Flow's form rule: it stays enabled and
+validates on click. Its `onValidate` marks the fields and returns why it
+cannot save, and Flow shows the reason above the buttons and focuses the first
+invalid field. `LogNotePanel` is the example: its note is required, and
+`CrmContactPanel`'s Create contact does the same for a name.
+
+```tsx
+useEffect(() => {
+  setActions?.([
+    { id: 'cancel', label: 'Cancel' }, // no onClick: closes the panel
+    {
+      id: 'save',
+      label: 'Save to CRM',
+      intent: 'primary',
+      onValidate: () => {
+        setTried(true); // shows the field's error
+        return note.trim() ? undefined : false; // false: Flow's own notice
+      },
+      onClick: () => save(note), // a throw shows its message above the buttons
+    },
+  ]);
+}, [setActions, note]);
+```
+
+### Tabs — `sdk.registerTab()`
+
+_(flow-sdk 0.4.2, Flow 46.0+)_ A whole tab beside Flow's own, in two bars:
+
+| Zone             | Tab                                       | What it shows                                                                                                                                                                         |
+| ---------------- | ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `comm-rail-tabs` | **CRM**, after Chat, on every page        | The call the user is dealing with, as Example CRM knows it, with Create contact for an unknown caller (`tabs/CrmCallTab.tsx`). Stateless: a rail tab unmounts when the user switches. |
+| `form-tabs`      | **CRM**, after Basic, in Flow's Edit site | Links the site to a CRM account and saves with the panel's own Save through `registerFormHooks`: `onValidate`, `onSave` and `isDirty` (`tabs/SiteCrmTab.tsx`).                        |
 
 ### Dynamic column — `sdk.registerDynamicColumn()`
 
@@ -442,7 +498,7 @@ events you want; you never name a socket room or an event list. Calling a method
 _is_ the subscription, and every method returns a handle with `status`,
 `onStatus()` and `unsubscribe()`.
 
-**Live Operations** (`/apps/live-operations`, `pages/liveOperations/`) is the
+**Live Operations** (`/apps/flow-sdk-demo/live-operations`, `pages/liveOperations/`) is the
 worked example: eight feeds, read for what the host cannot show with them. It
 does not redraw the supervisor dashboard, the wallboard or the registrations
 page — the host ships those. It leads with each feed's status as the host
@@ -832,7 +888,7 @@ The full rule, its three carve-outs, and the grep commands that check it are in
 
 ```
 src/
-  App.tsx                     # Orchestrator: registers all routes, extensions, column, widgets, softphone streams
+  App.tsx                     # Orchestrator: registers all routes, tabs, extensions, column, widgets, softphone streams
   api/
     callsApi.ts               # NetSapiens v2 API helper (recent-calls/CDR fetch via the proxy; no page calls it today)
   columns/
@@ -845,7 +901,8 @@ src/
   extensions/                 # One component per zone extension
   widgets/                    # One component per dashboard widget (panels, leaves, a container)
   mocks/                      # Demo fixtures (people, CRM, recent calls, sample table) — see mocks/README.md
-  panels/                     # Side-panel content (CallDetails, LogNote, QuickLinks)
+  panels/                     # Side-panel content (CRM contact, record, search; Log note; Call analysis)
+  tabs/                       # Tabs in Flow's bars: CRM in the comms rail and in Edit site
   services/
     callEnrichment.ts         # Call-event → CRM enrichment + shared active-calls store
   pages/
