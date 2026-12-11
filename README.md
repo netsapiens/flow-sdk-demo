@@ -64,6 +64,12 @@ the demo does each change:
   Integration**;
 - `logLevel` set in `src/App.tsx`.
 
+> ⚠️ **From Flow `46.0.0-staging.870` and NS API v2 `46.0.0-alpha.1002`, every
+> app is hidden until an access rule turns it on**, and access rules no longer
+> name a scope. That is a server change, whatever SDK version an app uses.
+> [MIGRATION-ACCESS-RULES-0.4.2.md](./MIGRATION-ACCESS-RULES-0.4.2.md) covers
+> what operators turn on and what moves into an app's `requiredScopes`.
+
 ## What's new in flow-sdk 0.3.x
 
 The SDK was renamed and gained live streaming in 0.3.x, and the demo shows
@@ -144,7 +150,7 @@ strings for the same tree. Use `/home`; `/myaccount` is not a route and will
 render a menu entry pointing at a URL that 404s.
 
 **Under a prefix, a page can sit in three places** _(flow-sdk 0.4.2, Flow
-46.0+)_: at the menu's top level, in a **group of your own**, or in **one of
+`46.0.0-staging.870`+)_: at the menu's top level, in a **group of your own**, or in **one of
 Flow's own groups**. Never under one of Flow's own _pages_.
 
 - **Your own group.** A group is a menu node that holds pages and renders
@@ -301,7 +307,7 @@ caller's record in the example CRM, or Create contact on no match) and from the
 the app's own data: the host already has a call-details drawer and a Help
 Center, so an app panel that repeated either would only duplicate Flow.
 
-**A panel's buttons are Flow's** _(flow-sdk 0.4.2, Flow 46.0+)_. A panel never
+**A panel's buttons are Flow's** _(flow-sdk 0.4.2, Flow `46.0.0-staging.870`+)_. A panel never
 draws its own Close or Save in its body. It declares them, with `actions` when
 opening it or `setActions` from the body, and Flow draws them in the panel's
 pinned footer with its own buttons: Close soft grey and right-aligned, the main
@@ -331,7 +337,7 @@ useEffect(() => {
 
 ### Tabs — `sdk.registerTab()`
 
-_(flow-sdk 0.4.2, Flow 46.0+)_ A whole tab beside Flow's own, in two bars:
+_(flow-sdk 0.4.2, Flow `46.0.0-staging.870`+)_ A whole tab beside Flow's own, in two bars:
 
 | Zone             | Tab                                       | What it shows                                                                                                                                                                         |
 | ---------------- | ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
